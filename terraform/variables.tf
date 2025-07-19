@@ -21,27 +21,3 @@ variable "yc_zone" {
   type        = string
   default     = "ru-central1-a"
 }
-
-variable "vm_name" {
-  description = "Virtual machine name"
-  type        = string
-  default     = "chapter5-lessonpz-std-ext-016-53"
-}
-
-variable "vm_image_id" {
-  description = "Boot image ID"
-  type        = string
-  default     = "fd80qm01ah03dkqb14lc" # Ubuntu 22.04
-}
-
-variable "vm_subnet_id" {
-  description = "Subnet ID"
-  type        = string
-  default     = "e9b7sn3hlh3poi9sre59"
-}
-
-variable "ssh_public_key_path" {
-  description = "Path to SSH public key"
-  type        = string
-  default     = "~/.ssh/id_rsa.pub"
-}
