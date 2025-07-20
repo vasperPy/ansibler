@@ -1,0 +1,12 @@
+[Unit]
+Description=Sausage Store Backend Service
+After=network.target
+
+[Service]
+User=jarservice
+WorkingDirectory=/opt/sausage-store/backend
+ExecStart=/usr/bin/java -jar sausage-store.jar
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
