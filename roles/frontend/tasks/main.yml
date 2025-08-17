@@ -1,0 +1,91 @@
+---
+- name: Add NodeSource repository key
+  become: yes
+  apt_key:
+    url: "https://deb.nodesource.com/gpgkey/nodesource.gpg.key"
+    state: present
+    validate_certs: no
+
+- name: Add NodeSource repository for Node.js 14
+  become: yes
+  apt_repository:
+    repo: "deb https://deb.nodesource.com/node_14.x {{ ansible_distribution_release }} main"
+    state: present
+    update_cache: yes
+    filename: "nodesource"
+
+- name: Install Node.js and npm
+  become: yes
+  apt:
+    name: nodejs
+    state: present
+    update_cache: yes
+
+- name: Install http-server globally
+  become: yes
+  npm:
+    name: http-server
+    global: yes
+    state: present
+
+- name: Ensure www-data user exists
+  become: yes
+  user:
+    name: www-data
+    state: present
+    system: yes
+
+- name: Create web directory
+  become: yes
+  file:
+    path: /var/www-data
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Ensure frontend directory exists
+  become: yes
+  file:
+    path: /var/www-data/sausage-store-frontend
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Download frontend artifact
+  become: yes
+  get_url:
+    url: "{{ nexus_repo_url }}{{ nexus_repo_frontend_name }}/{{ frontend_version }}/sausage-store-{{ frontend_version }}.tar.gz"
+    dest: "/tmp/sausage-store-frontend.tar.gz"
+    url_username: "{{ nexus_repo_user }}"
+    url_password: "{{ nexus_repo_pass }}"
+    force: yes
+    validate_certs: no
+    timeout: 30
+
+- name: Extract frontend
+  become: yes
+  unarchive:
+    src: "/tmp/sausage-store-frontend.tar.gz"
+    dest: /var/www-data/sausage-store-frontend
+    owner: www-data
+    group: www-data
+    remote_src: yes
+
+- name: Create systemd service unit
+  become: yes
+  template:
+    src: sausage-store-frontend.service.j2
+    dest: /etc/systemd/system/sausage-store-frontend.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: Start frontend service
+  become: yes
+  systemd:
+    name: sausage-store-frontend
+    state: started
+    enabled: yes

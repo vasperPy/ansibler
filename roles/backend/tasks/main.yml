@@ -1,0 +1,61 @@
+---
+- name: Update apt package index
+  become: yes
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install OpenJDK 16
+  become: yes
+  apt:
+    name: openjdk-16-jdk
+    state: present
+
+- name: Create service user
+  become: yes
+  user:
+    name: jarservice
+    system: yes
+    create_home: no
+    shell: /usr/sbin/nologin
+
+- name: Ensure backend directories exist
+  become: yes
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: jarservice
+    group: jarservice
+    mode: '0755'
+  with_items:
+    - /opt/sausage-store
+    - /opt/sausage-store/backend
+
+- name: Download backend artifact
+  become: yes
+  get_url:
+    url: "{{ nexus_repo_url }}{{ nexus_repo_backend_name }}/com/yandex/practicum/devops/sausage-store/{{ backend_version }}/sausage-store-{{ backend_version }}.jar"
+    dest: "/opt/sausage-store/backend/sausage-store.jar"
+    owner: jarservice
+    group: jarservice
+    mode: '0644'
+    url_username: "{{ nexus_repo_user }}"
+    url_password: "{{ nexus_repo_pass }}"
+    force: yes
+    validate_certs: no
+- name: Create systemd service unit
+  become: yes
+  template:
+    src: sausage-store-backend.service.j2
+    dest: /etc/systemd/system/sausage-store-backend.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: Start backend service
+  become: yes
+  systemd:
+    name: sausage-store-backend
+    state: started
+    enabled: yes

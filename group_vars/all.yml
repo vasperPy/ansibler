@@ -1,0 +1,7 @@
+nexus_repo_user: "std-ext-016-53"
+nexus_repo_pass: "4CpTx122"
+nexus_repo_url: "https://nexus.praktikum-services.tech/repository/"
+nexus_repo_backend_name: "std-ext-016-53-backend"
+nexus_repo_frontend_name: "std-ext-016-53-frontendd"
+frontend_version: "1.0.2237243"
+backend_version: "1.0.2236921" 

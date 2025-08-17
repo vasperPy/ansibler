@@ -1,0 +1,10 @@
+---
+- name: Configure Sausage Store
+  hosts: sausage-store
+  vars:
+    backend_version: "1.0.2236921"
+    frontend_version: "1.0.2237243"
+  roles:
+    - nginx
+    - backend
+    - frontend

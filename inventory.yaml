@@ -1,0 +1,6 @@
+all:
+  hosts:
+    sausage-store:
+      ansible_host: "{{ lookup('file', 'vm_ip.txt') }}"
+      ansible_user: ansible  # или ваш пользователь
+      ansible_ssh_private_key_file: ~/.ssh/id_rsa

@@ -1,0 +1,18 @@
+[Unit]
+Description=Sausage Store Frontend HTTP Server
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www-data/sausage-store-frontend/frontend/dist/frontend
+ExecStart=/usr/bin/http-server -p 3000 -a 127.0.0.1 --cors -c-1 .
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sausage-frontend
+
+[Install]
+WantedBy=multi-user.target
